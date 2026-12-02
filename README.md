@@ -6,7 +6,7 @@ Kirby plugin that lets a development or staging environment take over the `conte
 - Idempotent: downloads go to a temp file, are verified against their hash and only then renamed. An aborted pull leaves no half-written files; just run it again.
 - `--json` for machine-readable output – scripts, CI and other tools can work with it directly.
 - Optional: plugin updates straight from the Panel or via the CLI, from the GitHub releases.
-- Kirby 4 and 5, PHP ≥ 8.2, no dependencies besides Kirby (HTTP via `Kirby\Http\Remote`).
+- Kirby 4, 5 and 6, PHP ≥ 8.2 (Kirby 6: ≥ 8.3), no dependencies besides Kirby (HTTP via `Kirby\Http\Remote`).
 
 Idea based on [zephir/kirby-contentsync](https://github.com/zephir-digital/kirby-contentsync), own implementation.
 
@@ -37,7 +37,7 @@ kirby content:pull ── GET /bb-content-pull/manifest ──▶  list: path, s
 
 Paths in the manifest always start with their root: `content/1_about/default.en.txt`, `accounts/abc123/user.txt`.
 
-**Always excluded:** `.lock`, `.DS_Store`, `.gitkeep`, `.logins` (Kirby's login throttling in `site/accounts`) and the plugin's temp files (`.bbpull-*`). Kirby 5 change versions (`_changes/`) only with `--include-changes`.
+**Always excluded:** `.lock`, `.DS_Store`, `.gitkeep`, `.logins` (Kirby's login throttling in `site/accounts`) and the plugin's temp files (`.bbpull-*`). Kirby 5/6 change versions (`_changes/`) only with `--include-changes`.
 
 ## Installation
 
@@ -158,7 +158,7 @@ kirby content:pull [--scope=texts|media|all|accounts] [--page=<id>] [--recursive
 | `--delete` | Delete local files **in the selected scope** that do not exist on the source. Empty page folders are removed. Off by default. |
 | `--dry-run` | Only print the diff: new / changed / deleted / skipped. |
 | `--accounts` | Also sync `site/accounts` in addition to the content. Accounts are always taken over completely; scope/page/lang only apply to content. Accounts only: `--scope=accounts`. Both need `bb.contentpull.accounts` on the source. |
-| `--include-changes` | Include Kirby 5 `_changes` folders (unsaved Panel changes). |
+| `--include-changes` | Include Kirby 5/6 `_changes` folders (unsaved Panel changes). |
 | `--archive` | Fetch the filtered set as one ZIP instead of file by file – useful for many media files. Still only the files from the diff are applied. Needs `ext-zip` on both sides. |
 | `--json` | One JSON document on stdout instead of progress output. |
 | `--user` | Log in to the source with this Kirby user (email) instead of the token. Without `--password`, the password is prompted for (hidden input). |

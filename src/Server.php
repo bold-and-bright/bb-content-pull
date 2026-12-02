@@ -46,6 +46,11 @@ final class Server
             return self::error('Invalid login', 401);
         }
 
+        // Kirby 6 may return null instead of throwing
+        if ($user === null) {
+            return self::error('Invalid login', 401);
+        }
+
         if (self::roleAllowed($user) === false) {
             return self::error('Your role may not pull content (bb.contentpull.roles)', 403);
         }

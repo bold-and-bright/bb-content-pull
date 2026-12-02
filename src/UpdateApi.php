@@ -43,15 +43,25 @@ final class UpdateApi
         foreach ((array) $views as $key => $view) {
             $core = $view['action'] ?? null;
 
-            if (($view['pattern'] ?? null) !== 'system' || is_callable($core) === false) {
+            if (($view['pattern'] ?? null) !== 'system') {
                 continue;
             }
 
-            // Kirby rebinds route actions: no self::/$this in these closures,
-            // only fully qualified names (otherwise a silent 404)
-            $view['action'] = function (...$args) use ($core, $kirby) {
-                return \BB\ContentPull\UpdateApi::decorateSystemView($core(...$args), $kirby);
-            };
+            if (
+                is_string($core) === true &&
+                is_a($core, 'Kirby\\Panel\\Controller\\View\\SystemViewController', true) === true
+            ) {
+                // Kirby 6: the view is a controller class, extended to set the cell
+                $view['action'] = \BB\ContentPull\SystemViewController::class;
+            } elseif (is_callable($core) === true) {
+                // Kirby 5: Kirby rebinds route actions: no self::/$this in these
+                // closures, only fully qualified names (otherwise a silent 404)
+                $view['action'] = function (...$args) use ($core, $kirby) {
+                    return \BB\ContentPull\UpdateApi::decorateSystemView($core(...$args), $kirby);
+                };
+            } else {
+                continue;
+            }
 
             return ['views' => [
                 $key                  => $view,
@@ -87,6 +97,16 @@ final class UpdateApi
             return $result;
         }
 
+        $result['props']['plugins'] = self::decoratePlugins($result['props']['plugins'], $kirby);
+
+        return $result;
+    }
+
+    /**
+     * Sets the version cell of this plugin in the rows of the plugin table
+     */
+    public static function decoratePlugins(array $plugins, App $kirby): array
+    {
         $status  = Updater::fromConfig($kirby)->status();
         $latest  = $status['latest']['version'] ?? null;
         $version = match (true) {
@@ -95,12 +115,12 @@ final class UpdateApi
             default                     => ['label' => 'Aktuell', 'theme' => 'positive', 'icon' => 'check'],
         };
 
-        foreach ($result['props']['plugins'] as $index => $plugin) {
+        foreach ($plugins as $index => $plugin) {
             if (($plugin['name']['text'] ?? null) !== 'bb/content-pull') {
                 continue;
             }
 
-            $result['props']['plugins'][$index]['version'] = $version + [
+            $plugins[$index]['version'] = $version + [
                 'currentVersion' => $status['current'],
                 'latestVersion'  => $latest ?? '?',
                 'pluginName'     => 'bb/content-pull',
@@ -108,7 +128,7 @@ final class UpdateApi
             ];
         }
 
-        return $result;
+        return $plugins;
     }
 
     public static function status(): array
